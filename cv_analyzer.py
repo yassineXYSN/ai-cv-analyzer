@@ -12,7 +12,7 @@ import random
 class CVAnalyzerGroq:
     def __init__(self, api_key=None):
         """Initialize the CV Analyzer with Groq API"""
-        self.api_key = api_key or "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"
+        self.api_key = api_key
         self.api_url = "https://api.groq.com/openai/v1/chat/completions"
         self.model = "llama3-70b-8192"
         
