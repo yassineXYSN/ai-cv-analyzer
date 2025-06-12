@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI CV Analyzer Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-card-hover: #1e2a4a;
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --accent: #ff6b6b;
+            --success: #4ecdc4;
+            --warning: #ffe66d;
+            --text: #ffffff;
+            --text-secondary: #b8c5d6;
+            --border: #2a3f5f;
+            --shadow: rgba(0, 212, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo i {
+            font-size: 3rem;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 2px solid var(--border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .dropzone {
+            border: 3px dashed var(--border);
+            border-radius: 15px;
+            background: var(--bg-secondary);
+            padding: 60px 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropzone::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            opacity: 0;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+        }
+
+        .dropzone:hover::before {
+            width: 300px;
+            height: 300px;
+            opacity: 0.1;
+        }
+
+        .dropzone:hover {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .dropzone.dz-drag-hover {
+            border-color: var(--accent);
+            background: rgba(255, 107, 107, 0.05);
+            transform: scale(1.02);
+        }
+
+        .upload-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .upload-button {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Loading States */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 35, 0.95);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .loading-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(0, 212, 255, 0.3);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .loading-subtext {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin: 20px auto;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: 200px 0; }
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            margin-bottom: 40px;
+        }
+
+        .results-header {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            padding: 30px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .results-icon {
+            font-size: 2.5rem;
+            color: var(--success);
+        }
+
+        .results-title {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .overall-score {
+            margin-left: auto;
+            text-align: center;
+        }
+
+        .overall-score-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .overall-score-value {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--success), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            padding: 0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 20px 30px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .tab:hover {
+            color: var(--text);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            background: var(--bg-card);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+        }
+
+        .section-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .section-content p {
+            margin-bottom: 15px;
+        }
+
+        /* Score Cards */
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .score-card {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .score-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .score-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .score-category {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .score-details {
+            margin-top: 20px;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .strengths-list, .gaps-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .strengths-list li {
+            color: var(--success);
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .strengths-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .gaps-list li {
+            color: var(--warning);
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .gaps-list li::before {
+            content: '!';
+            position: absolute;
+            left: 0;
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px 25px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border-left: 4px solid var(--success);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            max-width: 400px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            border-left-color: var(--accent);
+        }
+
+        .notification i {
+            font-size: 1.5rem;
+        }
+
+        .notification.success i {
+            color: var(--success);
+        }
+
+        .notification.error i {
+            color: var(--accent);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .upload-section {
+                padding: 30px 20px;
+            }
+
+            .dropzone {
+                padding: 40px 20px;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .scores-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .overall-score {
+                margin-left: 0;
+                margin-top: 20px;
+            }
+        }
+
+        /* File Preview in Dropzone */
+        .dz-preview {
+            display: none !important;
+        }
+
+        .dropzone .dz-message {
+            margin: 0;
+        }
+
+        /* Upload Progress */
+        .upload-progress {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .upload-progress.show {
+            display: block;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Enhanced Content Formatting */
+        .content-header {
+            color: var(--primary);
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .numbered-item {
+            background: var(--bg-secondary);
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .bullet-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+            margin: 5px 0;
+        }
+
+        .bullet-icon {
+            color: var(--success);
+            margin-top: 2px;
+            font-size: 0.9rem;
+        }
+
+        /* Summary Formatting */
+        .summary-section {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .summary-icon {
+            flex-shrink: 0;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+
+        .summary-icon i {
+            font-size: 1.2rem;
+            color: white !important;
+        }
+
+        .summary-content {
+            flex: 1;
+        }
+
+        .summary-content p {
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* Improvements Formatting */
+        .improvements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .improvement-category {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .improvement-header {
+            padding: 15px 20px;
+            background: var(--bg-primary);
+            border-left: 4px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .improvement-header h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .improvement-items {
+            padding: 20px;
+        }
+
+        .improvement-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .improvement-item:last-child {
+            border-bottom: none;
+        }
+
+        .improvements-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .improvements-list .improvement-item {
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            border-bottom: none;
+        }
+
+        /* Skills Analysis Formatting */
+        .skills-analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .skills-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .skills-header {
+            padding: 15px 20px;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .skills-header i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .skills-header h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .skills-content {
+            padding: 20px;
+        }
+
+        .skill-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 8px 0;
+            margin: 5px 0;
+        }
+
+        .skill-item.numbered {
+            background: var(--bg-primary);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .skill-number {
+            background: var(--primary);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .skill-item i {
+            color: var(--success);
+            margin-top: 2px;
+            font-size: 0.9rem;
+        }
+
+        .skill-paragraph {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        /* Interview Prep Formatting */
+        .interview-prep-sections {
+            display: grid;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .interview-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .interview-header {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .interview-header i {
+            font-size: 1.2rem;
+        }
+
+        .interview-header h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .interview-content {
+            padding: 20px;
+        }
+
+        .interview-question {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question-number {
+            background: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .interview-tip {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            margin: 8px 0;
+        }
+
+        .interview-tip i {
+            color: var(--warning);
+            margin-top: 2px;
+            font-size: 0.9rem;
+        }
+
+        .interview-paragraph {
+            margin: 12px 0;
+            line-height: 1.6;
+            padding: 10px 15px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .improvements-grid,
+            .skills-analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-section {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .summary-icon {
+                align-self: center;
+            }
+        }
+
+        /* Technical Topics Styling */
+        .technical-topic {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .topic-number {
+            background: var(--primary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .topic-text {
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        /* STAR Method Styling */
+        .star-method-item {
+            display: flex;
+            gap: 15px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .star-label {
+            color: var(--accent);
+            font-weight: 600;
+            min-width: 80px;
+            flex-shrink: 0;
+        }
+
+        .star-content {
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        /* Improved summary icon styling */
+        .summary-icon {
+            flex-shrink: 0;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+
+        .summary-icon i {
+            font-size: 1.2rem;
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>AI CV Analyzer Pro</h1>
+            </div>
+            <p class="subtitle">
+                Advanced CV analysis powered by AI. Get detailed insights, category scoring, 
+                and personalized improvement recommendations in seconds.
+            </p>
+        </header>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="dropzone" id="cvDropzone">
+                <div class="upload-content">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <h3 class="upload-title">Upload Your CV</h3>
+                    <p class="upload-subtitle">Drag & drop your file here or click to browse</p>
+                    <p class="upload-subtitle">Supports PDF, JPG, PNG files (Max 10MB)</p>
+                    <button class="upload-button">Choose File</button>
+                </div>
+            </div>
+            
+            <div class="upload-progress" id="uploadProgress">
+                <div class="progress-info">
+                    <span>Uploading...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <h3 class="loading-text">Analyzing Your CV</h3>
+                <p class="loading-subtext">Our AI is processing your resume...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%;"></div>
+                </div>
+                <p class="loading-subtext" style="margin-top: 15px;">
+                    This may take 30-60 seconds
+                </p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <i class="fas fa-check-circle results-icon"></i>
+                <div>
+                    <h2 class="results-title">Analysis Complete</h2>
+                    <p style="color: var(--text-secondary); margin: 0;">
+                        Candidate: <span id="candidateName">Unknown</span>
+                    </p>
+                </div>
+                <div class="overall-score">
+                    <div class="overall-score-label">Overall Score</div>
+                    <div class="overall-score-value" id="overallScore">0%</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="summary">Summary</button>
+                <button class="tab" data-tab="scores">Category Scores</button>
+                <button class="tab" data-tab="improvements">Improvements</button>
+                <button class="tab" data-tab="skills">Skills Analysis</button>
+                <button class="tab" data-tab="interview">Interview Prep</button>
+            </div>
+
+            <div class="tab-content active" id="summary-content">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-user-tie section-icon"></i>
+                        Professional Summary
+                    </h3>
+                    <div class="section-content" id="summaryText">
+                        <!-- Summary content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="scores-content">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-chart-bar section-icon"></i>
+                        Category Scores
+                    </h3>
+                    <div class="scores-grid" id="scoresGrid">
+                        <!-- Score cards will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="improvements-content">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-lightbulb section-icon"></i>
+                        Improvement Suggestions
+                    </h3>
+                    <div class="section-content" id="improvementsText">
+                        <!-- Improvements content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="skills-content">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-cogs section-icon"></i>
+                        Skills & Market Analysis
+                    </h3>
+                    <div class="section-content" id="skillsText">
+                        <!-- Skills analysis content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="interview-content">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-comments section-icon"></i>
+                        Interview Preparation
+                    </h3>
+                    <div class="section-content" id="interviewText">
+                        <!-- Interview prep content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 AI CV Analyzer Pro | Powered by Groq AI & Llama3-70B</p>
+            <p>Advanced AI-driven career analysis and recommendations</p>
+        </footer>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <div class="notification-content">Ready to analyze your CV!</div>
+    </div>
+
+    <script>
+        // Initialize Dropzone
+        Dropzone.autoDiscover = false;
+        
+        const dropzone = new Dropzone("#cvDropzone", {
+            url: "/upload/",
+            maxFiles: 1,
+            maxFilesize: 10, // 10MB
+            acceptedFiles: ".pdf,.jpg,.jpeg,.png,.bmp,.tiff",
+            createImageThumbnails: false,
+            addRemoveLinks: false,
+            dictDefaultMessage: "",
+            
+            init: function() {
+                this.on("addedfile", function(file) {
+                    // Show upload progress
+                    document.getElementById("uploadProgress").classList.add("show");
+                    showNotification(`Uploading ${file.name}...`, "success");
+                });
+
+                this.on("uploadprogress", function(file, progress) {
+                    const progressFill = document.getElementById("progressFill");
+                    const progressPercent = document.getElementById("progressPercent");
+                    progressFill.style.width = progress + "%";
+                    progressPercent.textContent = Math.round(progress) + "%";
+                });
+
+                this.on("sending", function(file) {
+                    // Hide upload progress and show loading overlay
+                    setTimeout(() => {
+                        document.getElementById("uploadProgress").classList.remove("show");
+                        document.getElementById("loadingOverlay").style.display = "block";
+                    }, 1000);
+                });
+
+                this.on("success", function(file, response) {
+                    document.getElementById("loadingOverlay").style.display = "none";
+                    displayResults(response);
+                    showNotification("Analysis complete!", "success");
+                    
+                    // Remove file from dropzone
+                    this.removeFile(file);
+                });
+
+                this.on("error", function(file, errorMessage) {
+                    document.getElementById("loadingOverlay").style.display = "none";
+                    document.getElementById("uploadProgress").classList.remove("show");
+                    
+                    const message = typeof errorMessage === 'string' ? 
+                        errorMessage : 
+                        errorMessage.detail || "Analysis failed. Please try again.";
+                    
+                    showNotification(message, "error");
+                    
+                    // Remove file from dropzone
+                    this.removeFile(file);
+                });
+            }
+        });
+
+        // Add click functionality to the dropzone
+        document.getElementById("cvDropzone").addEventListener('click', function() {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.pdf,.jpg,.jpeg,.png,.bmp,.tiff';
+            fileInput.style.display = 'none';
+            
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    dropzone.addFile(e.target.files[0]);
+                }
+            });
+            
+            document.body.appendChild(fileInput);
+            fileInput.click();
+            document.body.removeChild(fileInput);
+        });
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs and content
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Show corresponding content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-content`).classList.add('active');
+            });
+        });
+
+        function formatText(text) {
+            if (!text) return '<p>No content available</p>';
+            
+            // Remove double asterisks from the beginning of sentences
+            text = text.replace(/\*\*([^:*]+):\*\*/g, '$1:');
+            
+            // Convert line breaks to paragraphs
+            return text.split('\n\n')
+                .filter(p => p.trim())
+                .map(p => `<p>${p.trim()}</p>`)
+                .join('');
+        }
+
+        function formatSummary(text) {
+            if (!text) return '<p>No summary available</p>';
+            
+            // Remove double asterisks from the beginning of sentences
+            text = text.replace(/\*\*([^:*]+):\*\*/g, '$1:');
+            
+            const sections = text.split('\n\n').filter(p => p.trim());
+            let formattedSections = [];
+            
+            sections.forEach((section, index) => {
+                const trimmed = section.trim();
+                if (trimmed) {
+                    const icons = [
+                        'fas fa-user-tie',
+                        'fas fa-star', 
+                        'fas fa-laptop-code',
+                        'fas fa-chart-line',
+                        'fas fa-graduation-cap'
+                    ];
+                    const icon = icons[index] || 'fas fa-info-circle';
+                    
+                    formattedSections.push(`
+                <div class="summary-section">
+                    <div class="summary-icon">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="summary-content">
+                        <p>${trimmed}</p>
+                    </div>
+                </div>
+            `);
+                }
+            });
+            
+            return formattedSections.join('');
+        }
+
+        function formatImprovements(text) {
+            if (!text) return '<p>No improvements available</p>';
+            
+            // Remove double asterisks from the beginning of sentences
+            text = text.replace(/\*\*([^:*]+):\*\*/g, '$1:');
+            
+            // Split by common improvement categories
+            const categories = [
+                { key: 'CRITICAL', icon: 'fas fa-exclamation-triangle', color: '#ff6b6b', title: 'Critical Improvements' },
+                { key: 'CONTENT', icon: 'fas fa-edit', color: '#4ecdc4', title: 'Content Enhancements' },
+                { key: 'TECHNICAL', icon: 'fas fa-cogs', color: '#45b7d1', title: 'Technical Optimizations' },
+                { key: 'PRESENTATION', icon: 'fas fa-paint-brush', color: '#96ceb4', title: 'Presentation Improvements' },
+                { key: 'STRATEGIC', icon: 'fas fa-chess', color: '#feca57', title: 'Strategic Recommendations' }
+            ];
+            
+            let formattedContent = '<div class="improvements-grid">';
+            let foundCategories = false;
+            
+            categories.forEach(category => {
+                const regex = new RegExp(`(${category.key}[^:]*):([\\s\\S]*?)(?=(${categories.map(c => c.key).join('|')})[^:]*:|$)`, 'i');
+                const match = text.match(regex);
+                
+                if (match && match[2]) {
+                    foundCategories = true;
+                    const content = match[2].trim();
+                    const items = content.split('\n')
+                        .filter(item => item.trim())
+                        .map(item => item.trim().replace(/^\d+\.\s*/, '').replace(/^[-•:]\s*/, ''))
+                        .filter(item => item.length > 0)
+                        .slice(0, 4); // Limit to 4 items
+            
+                    formattedContent += `
+                <div class="improvement-category">
+                    <div class="improvement-header" style="border-left-color: ${category.color}">
+                        <i class="${category.icon}" style="color: ${category.color}"></i>
+                        <h4>${category.title}</h4>
+                    </div>
+                    <div class="improvement-items">
+                        ${items.map((item, idx) => `
+                            <div class="improvement-item">
+                                <i class="fas fa-arrow-right"></i>
+                                <span>${idx + 1}. ${item}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+                }
+            });
+            
+            formattedContent += '</div>';
+            
+            // If no categories found, format as general improvements
+            if (!foundCategories) {
+                const items = text.split('\n')
+                    .filter(item => item.trim())
+                    .map(item => item.trim().replace(/^\d+\.\s*/, '').replace(/^[-•:]\s*/, ''))
+                    .filter(item => item.length > 0)
+                    .slice(0, 8);
+            
+                formattedContent = `
+            <div class="improvements-list">
+                ${items.map((item, idx) => `
+                    <div class="improvement-item">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>${idx + 1}. ${item}</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+            }
+            
+            return formattedContent;
+        }
+
+        function formatSkillsAnalysis(text) {
+            if (!text) return '<p>No skills analysis available</p>';
+            
+            // Remove double asterisks from the beginning of sentences
+            text = text.replace(/\*\*([^:*]+):\*\*/g, '$1:');
+            
+            const sections = [
+                { key: 'CURRENT SKILL', icon: 'fas fa-clipboard-check', title: 'Current Skills Assessment' },
+                { key: 'MARKET DEMAND', icon: 'fas fa-chart-bar', title: 'Market Demand Analysis' },
+                { key: 'TRENDING', icon: 'fas fa-trending-up', title: 'Trending Skills' },
+                { key: 'SKILL GAP', icon: 'fas fa-exclamation-circle', title: 'Skill Gaps' },
+                { key: 'LEARNING', icon: 'fas fa-graduation-cap', title: 'Learning Recommendations' },
+                { key: 'CAREER PATH', icon: 'fas fa-route', title: 'Career Path Suggestions' }
+            ];
+            
+            let formattedContent = '<div class="skills-analysis-grid">';
+            let foundSections = false;
+            
+            sections.forEach(section => {
+                const regex = new RegExp(`(${section.key}[^:]*):([\\s\\S]*?)(?=(${sections.map(s => s.key).join('|')})[^:]*:|$)`, 'i');
+                const match = text.match(regex);
+                
+                if (match && match[2]) {
+                    foundSections = true;
+                    const content = match[2].trim();
+                    formattedContent += `
+                <div class="skills-section">
+                    <div class="skills-header">
+                        <i class="${section.icon}"></i>
+                        <h4>${section.title}</h4>
+                    </div>
+                    <div class="skills-content">
+                        ${formatSkillsContent(content)}
+                    </div>
+                </div>
+            `;
+                }
+            });
+            
+            formattedContent += '</div>';
+            
+            // If no sections found, format as general content
+            if (!foundSections) {
+                const paragraphs = text.split('\n\n').filter(p => p.trim());
+                formattedContent = `
+            <div class="skills-section">
+                <div class="skills-header">
+                    <i class="fas fa-cogs"></i>
+                    <h4>Skills Analysis</h4>
+                </div>
+                <div class="skills-content">
+                    ${paragraphs.map(p => `<p class="skill-paragraph">${p.trim()}</p>`).join('')}
+                </div>
+            </div>
+        `;
+            }
+            
+            return formattedContent;
+        }
+
+        function formatSkillsContent(content) {
+            const lines = content.split('\n').filter(line => line.trim());
+            let formattedLines = [];
+            let counter = 1;
+            
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (trimmed.match(/^\d+\./)) {
+                    formattedLines.push(`<div class="skill-item numbered"><span class="skill-number">${counter}</span><span>${trimmed.replace(/^\d+\.\s*/, '')}</span></div>`);
+                    counter++;
+                } else if (trimmed.match(/^[:•-]/)) {
+                    formattedLines.push(`<div class="skill-item"><i class="fas fa-check"></i><span>${trimmed.replace(/^[:•-]\s*/, '')}</span></div>`);
+                } else if (trimmed.length > 0) {
+                    formattedLines.push(`<p class="skill-paragraph">${trimmed}</p>`);
+                }
+            });
+            
+            return formattedLines.join('');
+        }
+
+        function formatInterviewPrep(text) {
+            if (!text) return '<p>No interview preparation available</p>';
+            
+            // Remove double asterisks and clean up formatting
+            text = text.replace(/\*\*([^:*]+):\*\*/g, '$1:');
+            text = text.replace(/^\*\s*/gm, ''); // Remove asterisks at start of lines
+            
+            const sections = [
+                { key: 'LIKELY INTERVIEW QUESTIONS', icon: 'fas fa-question-circle', title: 'Common Interview Questions', color: '#4ecdc4' },
+                { key: 'STAR METHOD', icon: 'fas fa-star', title: 'STAR Method Examples', color: '#45b7d1' },
+                { key: 'TECHNICAL PREPARATION', icon: 'fas fa-laptop-code', title: 'Technical Preparation', color: '#96ceb4' },
+                { key: 'TECHNICAL TOPICS', icon: 'fas fa-code', title: 'Technical Topics to Review', color: '#feca57' },
+                { key: 'WEAKNESS AREAS', icon: 'fas fa-shield-alt', title: 'Addressing Weaknesses', color: '#ff9ff3' },
+                { key: 'STRENGTH HIGHLIGHTS', icon: 'fas fa-trophy', title: 'Highlight Your Strengths', color: '#54a0ff' },
+                { key: 'QUESTIONS TO ASK', icon: 'fas fa-comments', title: 'Questions for Interviewer', color: '#ff6b6b' }
+            ];
+            
+            let formattedContent = '<div class="interview-prep-sections">';
+            let foundSections = false;
+            
+            sections.forEach(section => {
+                const regex = new RegExp(`(${section.key}[^:]*):([\\s\\S]*?)(?=(${sections.map(s => s.key).join('|')})[^:]*:|$)`, 'i');
+                const match = text.match(regex);
+                
+                if (match && match[2]) {
+                    foundSections = true;
+                    const content = match[2].trim();
+                    formattedContent += `
+                <div class="interview-section">
+                    <div class="interview-header" style="background: linear-gradient(135deg, ${section.color}20, ${section.color}10); border-left: 4px solid ${section.color};">
+                        <i class="${section.icon}" style="color: ${section.color}"></i>
+                        <h4>${section.title}</h4>
+                    </div>
+                    <div class="interview-content">
+                        ${formatInterviewContent(content, section.key)}
+                    </div>
+                </div>
+            `;
+                }
+            });
+            
+            formattedContent += '</div>';
+            
+            // If no sections found, format as general content
+            if (!foundSections) {
+                const paragraphs = text.split('\n\n').filter(p => p.trim());
+                formattedContent = `
+            <div class="interview-section">
+                <div class="interview-header" style="border-left: 4px solid #4ecdc4;">
+                    <i class="fas fa-comments" style="color: #4ecdc4;"></i>
+                    <h4>Interview Preparation</h4>
+                </div>
+                <div class="interview-content">
+                    ${paragraphs.map(p => `<p class="interview-paragraph">${p.trim()}</p>`).join('')}
+                </div>
+            </div>
+        `;
+            }
+            
+            return formattedContent;
+        }
+
+        function formatInterviewContent(content, sectionType) {
+            const lines = content.split('\n').filter(line => line.trim());
+            let formattedLines = [];
+            let counter = 1;
+            
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                
+                if (sectionType === 'TECHNICAL TOPICS' || sectionType === 'TECHNICAL PREPARATION') {
+                    // Special formatting for technical topics
+                    if (trimmed.match(/^\d+\./)) {
+                        const topicNumber = `Q${counter}`;
+                        const topicText = trimmed.replace(/^\d+\.\s*/, '');
+                        formattedLines.push(`
+                    <div class="technical-topic">
+                        <span class="topic-number">${topicNumber}</span>
+                        <span class="topic-text">${topicText}</span>
+                    </div>
+                `);
+                        counter++;
+                    } else if (trimmed.length > 0 && !trimmed.match(/^[:•-]/)) {
+                        formattedLines.push(`<p class="interview-paragraph">${trimmed}</p>`);
+                    }
+                } else if (sectionType === 'STAR METHOD') {
+                    // Special formatting for STAR method
+                    if (trimmed.match(/^(Situation|Task|Action|Result):/i)) {
+                        const [label, ...rest] = trimmed.split(':');
+                        formattedLines.push(`
+                    <div class="star-method-item">
+                        <span class="star-label">${label}:</span>
+                        <span class="star-content">${rest.join(':').trim()}</span>
+                    </div>
+                `);
+                    } else if (trimmed.length > 0) {
+                        formattedLines.push(`<p class="interview-paragraph">${trimmed}</p>`);
+                    }
+                } else {
+                    // Default formatting for other sections
+                    if (trimmed.match(/^\d+\./)) {
+                        formattedLines.push(`
+                    <div class="interview-question">
+                        <span class="question-number">Q${counter}</span>
+                        <span>${trimmed.replace(/^\d+\.\s*/, '')}</span>
+                    </div>
+                `);
+                        counter++;
+                    } else if (trimmed.match(/^[:•-]/)) {
+                        formattedLines.push(`
+                    <div class="interview-tip">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>${trimmed.replace(/^\d+\.\s*/, '')}</span>
+                    </div>
+                `);
+                    } else if (trimmed.length > 0) {
+                        formattedLines.push(`<p class="interview-paragraph">${trimmed}</p>`);
+                    }
+                }
+            });
+            
+            return formattedLines.join('');
+        }
+
+        function displayResults(data) {
+            // Update candidate name and overall score
+            document.getElementById("candidateName").textContent = 
+                data.candidate_name || "Unknown";
+            document.getElementById("overallScore").textContent = 
+                data.overall_score + "%";
+
+            // Update summary with better formatting
+            document.getElementById("summaryText").innerHTML = 
+                formatSummary(data.summary);
+
+            // Update improvements with structured formatting
+            document.getElementById("improvementsText").innerHTML = 
+                formatImprovements(data.improvements);
+
+            // Update skills analysis with grid layout
+            document.getElementById("skillsText").innerHTML = 
+                formatSkillsAnalysis(data.skills_analysis);
+
+            // Update interview prep with sections
+            if (data.interview_prep) {
+                document.getElementById("interviewText").innerHTML = 
+                    formatInterviewPrep(data.interview_prep);
+            }
+
+            // Generate score cards
+            generateScoreCards(data.category_scores);
+
+            // Show results section
+            document.getElementById("resultsSection").style.display = "block";
+            
+            // Scroll to results
+            document.getElementById("resultsSection").scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        function generateScoreCards(categoryScores) {
+            const scoresGrid = document.getElementById("scoresGrid");
+            scoresGrid.innerHTML = "";
+
+            // Sort categories by score (highest first)
+            const sortedCategories = Object.entries(categoryScores)
+                .sort(([,a], [,b]) => b.score - a.score);
+
+            sortedCategories.forEach(([category, data]) => {
+                const scoreCard = document.createElement("div");
+                scoreCard.className = "score-card";
+                
+                const strengthsList = data.strengths && data.strengths.length ? 
+                    `<ul class="strengths-list">${data.strengths.map(s => `<li>${s}</li>`).join('')}</ul>` :
+                    '<p>No specific strengths identified</p>';
+                
+                const gapsList = data.gaps && data.gaps.length ?
+                    `<ul class="gaps-list">${data.gaps.map(g => `<li>${g}</li>`).join('')}</ul>` :
+                    '<p>No significant gaps identified</p>';
+
+                scoreCard.innerHTML = `
+                    <div class="score-header">
+                        <div class="score-category">${category}</div>
+                        <div class="score-value">${data.score}%</div>
+                    </div>
+                    <div class="score-details">
+                        <div class="detail-section">
+                            <div class="detail-title">Key Strengths</div>
+                            ${strengthsList}
+                        </div>
+                        <div class="detail-section">
+                            <div class="detail-title">Areas for Improvement</div>
+                            ${gapsList}
+                        </div>
+                    </div>
+                `;
+                
+                scoresGrid.appendChild(scoreCard);
+            });
+        }
+
+        function showNotification(message, type = "success") {
+            const notification = document.getElementById("notification");
+            const icon = notification.querySelector('i');
+            const content = notification.querySelector('.notification-content');
+            
+            // Update content
+            content.textContent = message;
+            
+            // Update icon and class
+            if (type === "error") {
+                icon.className = "fas fa-exclamation-circle";
+                notification.className = "notification error show";
+            } else {
+                icon.className = "fas fa-check-circle";
+                notification.className = "notification success show";
+            }
+            
+            // Hide after delay
+            setTimeout(() => {
+                notification.classList.remove("show");
+            }, 4000);
+        }
+
+        // Initial welcome notification
+        setTimeout(() => {
+            showNotification("Welcome! Upload your CV to get started.", "success");
+        }, 1000);
+    </script>
+</body>
+</html>
