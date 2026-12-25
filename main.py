@@ -17,7 +17,7 @@ os.makedirs("static", exist_ok=True)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Initialize the CV analyzer
-analyzer = CVAnalyzerGroq()
+analyzer = CVAnalyzerGroq(api_key=os.getenv("GROQ_API_KEY"))
 
 @app.get("/", response_class=HTMLResponse)
 async def get_homepage():
